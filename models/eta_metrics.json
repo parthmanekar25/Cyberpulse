@@ -1,0 +1,9 @@
+{
+  "model": "ETA_MultiModal",
+  "accuracy": 0.7613,
+  "f1_weighted": 0.731,
+  "f1_macro": 0.6013,
+  "detection_rate": 0.6363,
+  "false_positive_rate": 0.0736,
+  "training_minutes": 17.1
+}

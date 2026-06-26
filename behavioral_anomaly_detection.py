@@ -133,11 +133,11 @@ tf.random.set_seed(SEED)
 # CONFIG  (Colab-compatible paths)
 # ═══════════════════════════════════════════════
 class AEConfig:
-    # ── Paths (Colab-compatible) ──
-    DATA_DIR       = "/content/nsl_kdd_data"        # auto-downloaded
+    # ── Paths (local execution) ──
+    DATA_DIR       = "/Users/parth/Downloads/archive-4"
     TRAIN_FILE     = os.path.join(DATA_DIR, "KDDTrain+.txt")
     TEST_FILE      = os.path.join(DATA_DIR, "KDDTest+.txt")
-    OUTPUT_DIR     = "/content/output_autoencoder"   # Colab workspace
+    OUTPUT_DIR     = "/Users/parth/final yeara project/output_autoencoder"
 
     # (Optional) Save to Google Drive for persistence across sessions
     # Uncomment the line below if you mounted Drive:
@@ -155,9 +155,9 @@ class AEConfig:
     # ── Training ──
     LEARNING_RATE  = 1e-3
     BATCH_SIZE     = 128
-    EPOCHS         = 50
-    PATIENCE       = 10
-    LR_PATIENCE    = 5
+    EPOCHS         = 3
+    PATIENCE       = 3
+    LR_PATIENCE    = 2
 
     # ── Anomaly Threshold ──
     THRESHOLD_K    = 3.0        # μ + k·σ (higher k = fewer false positives)
@@ -504,14 +504,14 @@ def detect_anomalies(model, X_test_seq, y_test_seq, threshold, test_attack_types
             print(f"  {atk:<20s} {count:>6d} {detected:>9d} {rate:>7.1%}")
 
     results = {
-        "accuracy": round(acc, 4),
-        "f1_score": round(f1, 4),
-        "precision": round(prec, 4),
-        "recall": round(rec, 4),
-        "detection_rate": round(det_rate, 4),
-        "false_positive_rate": round(fpr, 4),
-        "auc_roc": round(auc_score, 4) if auc_score else None,
-        "threshold": round(threshold, 6),
+        "accuracy": round(float(acc), 4),
+        "f1_score": round(float(f1), 4),
+        "precision": round(float(prec), 4),
+        "recall": round(float(rec), 4),
+        "detection_rate": round(float(det_rate), 4),
+        "false_positive_rate": round(float(fpr), 4),
+        "auc_roc": round(float(auc_score), 4) if auc_score else None,
+        "threshold": round(float(threshold), 6),
     }
 
     return predictions, errors, results
@@ -800,6 +800,8 @@ def main():
         "threshold": float(threshold),
     }
     with open(os.path.join(AEConfig.OUTPUT_DIR, "threshold_config.json"), "w") as f:
+        json.dump(threshold_info, f, indent=2)
+    with open(os.path.join(AEConfig.OUTPUT_DIR, "threshold_info.json"), "w") as f:
         json.dump(threshold_info, f, indent=2)
 
     with open(os.path.join(AEConfig.OUTPUT_DIR, "ae_results.json"), "w") as f:

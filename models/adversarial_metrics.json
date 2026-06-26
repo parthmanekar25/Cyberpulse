@@ -1,0 +1,39 @@
+{
+  "model": "Adversarial_BiLSTM",
+  "clean_accuracy": 0.7982,
+  "clean_f1_weighted": 0.7747,
+  "clean_f1_macro": 0.6306,
+  "detection_rate": 0.6753,
+  "fgsm_accuracy": 0.4013,
+  "pgd_accuracy": 0.3068,
+  "epsilon_fgsm": 0.05,
+  "epsilon_pgd": 0.03,
+  "pgd_steps": 10,
+  "training_minutes": 37.7,
+  "robustness_comparison": {
+    "Clean Model_Clean Input": {
+      "accuracy": 0.7762,
+      "f1_weighted": 0.7408
+    },
+    "Clean Model_FGSM Input": {
+      "accuracy": 0.7176,
+      "f1_weighted": 0.6806
+    },
+    "Clean Model_PGD Input": {
+      "accuracy": 0.7568,
+      "f1_weighted": 0.7207
+    },
+    "Hardened Model_Clean Input": {
+      "accuracy": 0.7982,
+      "f1_weighted": 0.7747
+    },
+    "Hardened Model_FGSM Input": {
+      "accuracy": 0.4013,
+      "f1_weighted": 0.3878
+    },
+    "Hardened Model_PGD Input": {
+      "accuracy": 0.3068,
+      "f1_weighted": 0.3073
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "accuracy": 0.5839,
+  "f1_score": 0.729,
+  "precision": 0.5792,
+  "recall": 0.9834,
+  "detection_rate": 0.9834,
+  "false_positive_rate": 0.9441,
+  "auc_roc": 0.6351
+}
