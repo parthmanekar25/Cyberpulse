@@ -49,13 +49,13 @@ def run_services():
     time.sleep(1)
     
     # 4. Start Dashboard Web Server
-    print("4/4 starting: Dashboard Web Server (port 5000)...")
+    print("4/4 starting: Dashboard Web Server (port 5001)...")
     p_dash = subprocess.Popen([sys.executable, "dashboard_server.py"])
     processes.append(p_dash)
     
     print("\n" + "=" * 60)
     print("✅ Simulation successfully initialized and running!")
-    print("   Open dashboard: http://127.0.0.1:5000")
+    print("   Open dashboard: http://127.0.0.1:5001")
     print("   Press CTRL+C to stop all services.")
     print("=" * 60)
     
