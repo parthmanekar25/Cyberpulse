@@ -100,15 +100,36 @@ def get_data():
         edge_key = (src, dst)
         edges_set.add(edge_key)
         
+    # Fetch blocked IPs to show mitigation status
+    cursor.execute("CREATE TABLE IF NOT EXISTS blocked_ips (ip TEXT PRIMARY KEY, timestamp REAL)")
+    cursor.execute("SELECT ip FROM blocked_ips")
+    blocked_ips = {r[0] for r in cursor.fetchall()}
+
     nodes = []
     for ip in nodes_set:
         details = node_details.get(ip, {"threat": 0.0, "status": "Normal"})
-        nodes.append({
-            "id": ip,
-            "label": ip,
-            "threat": details["threat"],
-            "status": details["status"]
-        })
+        if ip in blocked_ips:
+            nodes.append({
+                "id": ip,
+                "label": f"{ip}\n[QUARANTINED]",
+                "threat": 0.0,
+                "status": "Quarantined",
+                "color": {
+                    "background": "#4b5563",
+                    "border": "#1f2937",
+                    "highlight": {
+                        "background": "#6b7280",
+                        "border": "#374151"
+                    }
+                }
+            })
+        else:
+            nodes.append({
+                "id": ip,
+                "label": ip,
+                "threat": details["threat"],
+                "status": details["status"]
+            })
         
     edges = [{"from": e[0], "to": e[1]} for e in edges_set]
     
@@ -168,6 +189,23 @@ def get_mode():
         except Exception:
             pass
     return jsonify({"status": "success", "mode": mode})
+
+@app.route('/api/block_ip', methods=['POST'])
+def block_ip():
+    data = request.get_json() or {}
+    ip = data.get("ip")
+    if not ip:
+        return jsonify({"status": "error", "message": "IP required"})
+    try:
+        conn = sqlite3.connect(DB_PATH, timeout=15.0)
+        cursor = conn.cursor()
+        cursor.execute("CREATE TABLE IF NOT EXISTS blocked_ips (ip TEXT PRIMARY KEY, timestamp REAL)")
+        cursor.execute("INSERT OR REPLACE INTO blocked_ips (ip, timestamp) VALUES (?, ?)", (ip, time.time()))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "success", "ip": ip})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)})
 
 if __name__ == "__main__":
     print("Starting CyberPulseAI Dashboard Server on http://127.0.0.1:5001")
