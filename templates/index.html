@@ -560,33 +560,33 @@
                         `;
                     }
 
-                    // Build dynamic events table from active nodes
+                    // Build dynamic events table from active database flows
                     const flowsTbody = document.getElementById('flows-tbody');
-                    
-                    // Fetch recent flows for bottom console (we can query them directly by fetching full list)
-                    // For the sake of simplicity, we simulate dynamic console output from GAT data
-                    if (data.graph.nodes.length > 0) {
-                        // Generate mock live console rows from current database nodes
-                        let trs = data.graph.nodes.slice(0, 10).map((n, idx) => {
-                            const timeStr = new Date().toLocaleTimeString();
-                            let s1_class = n.status;
+                    if (data.recent_flows && data.recent_flows.length > 0) {
+                        let trs = data.recent_flows.map(f => {
                             let scoreClass = 'safe';
-                            if (n.threat > 0.7) scoreClass = 'risk';
-                            else if (n.threat > 0.4) scoreClass = 'warn';
+                            if (f.threat > 0.75) scoreClass = 'risk';
+                            else if (f.threat > 0.4) scoreClass = 'warn';
+                            
+                            let s1_severity = 'LOW';
+                            if (f.stage1 !== 'Normal') {
+                                s1_severity = 'HIGH';
+                                if (f.stage1 === 'U2R' || f.stage1 === 'R2L') s1_severity = 'CRITICAL';
+                            }
                             
                             return `
                                 <tr>
-                                    <td><span style="color: var(--text-muted); font-family: var(--font-mono);">${timeStr}</span></td>
-                                    <td><span class="ip-addr">${n.id}</span></td>
-                                    <td><span class="ip-addr">${idx % 2 === 0 ? '10.0.0.10' : '198.51.100.22'}</span></td>
-                                    <td><span style="font-family: var(--font-mono);">TCP / http</span></td>
+                                    <td><span style="color: var(--text-muted); font-family: var(--font-mono);">${f.time}</span></td>
+                                    <td><span class="ip-addr">${f.src}</span></td>
+                                    <td><span class="ip-addr">${f.dst}</span></td>
+                                    <td><span style="font-family: var(--font-mono);">${f.proto_service}</span></td>
                                     <td>
-                                        <span class="alert-badge ${s1_class !== 'Normal' ? 'HIGH' : 'LOW'}">
-                                            ${s1_class}
+                                        <span class="alert-badge ${s1_severity}">
+                                            ${f.stage1}
                                         </span>
                                     </td>
-                                    <td><span style="font-family: var(--font-mono);">${(Math.random()*0.02).toFixed(5)}</span></td>
-                                    <td><span class="threat-val ${scoreClass}">${n.threat.toFixed(2)}</span></td>
+                                    <td><span style="font-family: var(--font-mono);">${f.stage2_re}</span></td>
+                                    <td><span class="threat-val ${scoreClass}">${f.threat.toFixed(2)}</span></td>
                                 </tr>
                             `;
                         }).join('');
