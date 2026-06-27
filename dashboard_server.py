@@ -6,7 +6,7 @@ Flask web server that pulls data from the live SQLite database and hosts the pre
 import os
 import sqlite3
 import time
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request
 
 DB_PATH = "live_cyberpulse.db"
 
@@ -27,12 +27,12 @@ def get_data():
     conn = sqlite3.connect(DB_PATH, timeout=15.0)
     cursor = conn.cursor()
     
-    # 1. Fetch live metrics
-    cursor.execute("SELECT COUNT(*) FROM live_flows")
-    total_flows = cursor.fetchone()[0]
+    # 1. Fetch live metrics (cumulative totals using MAX of auto-incrementing ID)
+    cursor.execute("SELECT MAX(id) FROM live_flows")
+    total_flows = cursor.fetchone()[0] or 0
     
-    cursor.execute("SELECT COUNT(*) FROM live_alerts")
-    total_alerts = cursor.fetchone()[0]
+    cursor.execute("SELECT MAX(id) FROM live_alerts")
+    total_alerts = cursor.fetchone()[0] or 0
     
     # 2. Fetch Stage I distribution (last 100 flows)
     cursor.execute("""
@@ -112,6 +112,25 @@ def get_data():
         
     edges = [{"from": e[0], "to": e[1]} for e in edges_set]
     
+    # 6. Fetch recent raw flows for console table (last 15)
+    cursor.execute("""
+        SELECT timestamp, src_ip, dst_ip, src_port, dst_port, protocol_type, service, stage1_class, stage2_re, correlation_score
+        FROM live_flows
+        ORDER BY id DESC LIMIT 15
+    """)
+    raw_flow_rows = cursor.fetchall()
+    recent_flows = []
+    for r in raw_flow_rows:
+        recent_flows.append({
+            "time": time.strftime("%H:%M:%S", time.localtime(r[0])),
+            "src": f"{r[1]}:{r[3]}",
+            "dst": f"{r[2]}:{r[4]}",
+            "proto_service": f"{r[5].upper()} / {r[6]}",
+            "stage1": r[7],
+            "stage2_re": round(r[8], 5),
+            "threat": round(r[9], 2)
+        })
+        
     conn.close()
     
     return jsonify({
@@ -121,11 +140,34 @@ def get_data():
         "stage1_dist": stage1_dist,
         "anomaly_rate": round(anomaly_rate, 4),
         "alerts": alerts,
+        "recent_flows": recent_flows,
         "graph": {
             "nodes": nodes,
             "edges": edges
         }
     })
+
+@app.route('/api/toggle_mode', methods=['POST'])
+def toggle_mode():
+    data = request.get_json() or {}
+    mode = data.get("mode", "normal")
+    try:
+        with open("simulation_mode.txt", "w") as f:
+            f.write(mode)
+        return jsonify({"status": "success", "mode": mode})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)})
+
+@app.route('/api/get_mode', methods=['GET'])
+def get_mode():
+    mode = "normal"
+    if os.path.exists("simulation_mode.txt"):
+        try:
+            with open("simulation_mode.txt", "r") as f:
+                mode = f.read().strip()
+        except Exception:
+            pass
+    return jsonify({"status": "success", "mode": mode})
 
 if __name__ == "__main__":
     print("Starting CyberPulseAI Dashboard Server on http://127.0.0.1:5001")

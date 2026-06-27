@@ -355,6 +355,63 @@
         ::-webkit-scrollbar-thumb:hover {
             background: rgba(255, 255, 255, 0.2);
         }
+        
+        /* Simulation Toggle Styles */
+        .sim-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .sim-toggle.normal {
+            color: #10b981;
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.07);
+        }
+        .sim-toggle.normal:hover {
+            background: rgba(16, 185, 129, 0.15);
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+        }
+        .sim-toggle.normal .indicator-dot {
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+        .sim-toggle.attack {
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.07);
+            animation: warningPulse 2s infinite;
+        }
+        .sim-toggle.attack:hover {
+            background: rgba(239, 68, 68, 0.15);
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.2);
+        }
+        .sim-toggle.attack .indicator-dot {
+            background: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+        }
+        .indicator-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        @keyframes warningPulse {
+            0% { border-color: rgba(239, 68, 68, 0.3); }
+            50% { border-color: rgba(239, 68, 68, 0.8); }
+            100% { border-color: rgba(239, 68, 68, 0.3); }
+        }
     </style>
 </head>
 <body>
@@ -365,9 +422,15 @@
                 <h1>CYBERPULSE AI</h1>
                 <p>Hybrid Deep Neural Correlation Engine & Threat Detection Console</p>
             </div>
-            <div class="status-badge">
-                <div class="status-pulse"></div>
-                LIVE MONITORED STREAM
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div id="simulation-toggle" class="sim-toggle normal" onclick="toggleSimMode()">
+                    <span class="indicator-dot"></span>
+                    <span id="toggle-label">NORMAL OPERATIONS</span>
+                </div>
+                <div class="status-badge">
+                    <div class="status-pulse"></div>
+                    LIVE MONITORED STREAM
+                </div>
             </div>
         </header>
 
@@ -598,6 +661,49 @@
                 })
                 .catch(err => console.error("API error:", err));
         }
+
+        let currentMode = 'normal';
+        
+        function checkSimMode() {
+            fetch('/api/get_mode')
+                .then(res => res.json())
+                .then(data => {
+                    updateToggleUI(data.mode);
+                })
+                .catch(err => console.error("Error fetching mode:", err));
+        }
+        
+        function updateToggleUI(mode) {
+            currentMode = mode;
+            const toggle = document.getElementById('simulation-toggle');
+            const label = document.getElementById('toggle-label');
+            if (!toggle || !label) return;
+            
+            if (mode === 'normal') {
+                toggle.className = 'sim-toggle normal';
+                label.innerText = 'NORMAL OPERATIONS';
+            } else {
+                toggle.className = 'sim-toggle attack';
+                label.innerText = 'ACTIVE CYBER ATTACK';
+            }
+        }
+        
+        function toggleSimMode() {
+            const nextMode = currentMode === 'normal' ? 'attack' : 'normal';
+            fetch('/api/toggle_mode', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: nextMode })
+            })
+            .then(res => res.json())
+            .then(data => {
+                updateToggleUI(data.mode);
+            })
+            .catch(err => console.error("Error setting mode:", err));
+        }
+        
+        // Initial setup
+        checkSimMode();
 
         // Poll every 3 seconds
         setInterval(updateUI, 3000);

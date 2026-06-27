@@ -156,13 +156,26 @@ def start_server():
             idx = 0
             try:
                 while True:
-                    # Stream 85% normal traffic and 15% attacks for a realistic security console profile
-                    if random.random() < 0.85 and len(normal_flows) > 0:
-                        row = random.choice(normal_flows).copy()
-                    elif len(attack_flows) > 0:
-                        row = random.choice(attack_flows).copy()
+                    # Read mode from shared file dynamically
+                    mode = "normal"
+                    if os.path.exists("simulation_mode.txt"):
+                        try:
+                            with open("simulation_mode.txt", "r") as f:
+                                mode = f.read().strip()
+                        except Exception:
+                            pass
+                            
+                    if mode == "normal":
+                        # Normal mode: stream 100% normal flows
+                        row = random.choice(normal_flows).copy() if len(normal_flows) > 0 else flows[idx % len(flows)].copy()
                     else:
-                        row = flows[idx % len(flows)].copy()
+                        # Attack mode: stream 50% normal and 50% attack flows to make it highly active
+                        if random.random() < 0.50 and len(normal_flows) > 0:
+                            row = random.choice(normal_flows).copy()
+                        elif len(attack_flows) > 0:
+                            row = random.choice(attack_flows).copy()
+                        else:
+                            row = flows[idx % len(flows)].copy()
                         
                     src_ip, dst_ip, src_port, dst_port = generate_mock_endpoints(row)
                     
