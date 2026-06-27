@@ -131,7 +131,9 @@ def start_server():
                             pass
                 flows.append(row)
                 
-    print(f"Loaded {len(flows)} flows successfully.")
+    normal_flows = [f for f in flows if f["label"].strip(".") == "normal"]
+    attack_flows = [f for f in flows if f["label"].strip(".") != "normal"]
+    print(f"Loaded {len(flows)} flows successfully. (Normal: {len(normal_flows)}, Attack: {len(attack_flows)})")
     
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -154,7 +156,14 @@ def start_server():
             idx = 0
             try:
                 while True:
-                    row = flows[idx % len(flows)].copy()
+                    # Stream 85% normal traffic and 15% attacks for a realistic security console profile
+                    if random.random() < 0.85 and len(normal_flows) > 0:
+                        row = random.choice(normal_flows).copy()
+                    elif len(attack_flows) > 0:
+                        row = random.choice(attack_flows).copy()
+                    else:
+                        row = flows[idx % len(flows)].copy()
+                        
                     src_ip, dst_ip, src_port, dst_port = generate_mock_endpoints(row)
                     
                     row["src_ip"] = src_ip
