@@ -49,7 +49,7 @@ from feature_engineering import engineer_features
 
 def init_db():
     """Initialize SQLite database for storing live flows and alerts."""
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15.0)
     cursor = conn.cursor()
     
     # Table for live flows
@@ -93,7 +93,7 @@ def init_db():
 
 def log_flow_to_db(flow_data):
     """Log processed flow to database."""
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15.0)
     cursor = conn.cursor()
     cursor.execute("""
         INSERT INTO live_flows (
@@ -114,7 +114,7 @@ def log_flow_to_db(flow_data):
 
 def log_alert_to_db(alert_data):
     """Log alert to database."""
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15.0)
     cursor = conn.cursor()
     cursor.execute("""
         INSERT INTO live_alerts (
@@ -130,7 +130,7 @@ def log_alert_to_db(alert_data):
 
 def purge_old_data(limit=1000):
     """Keep database small for the simulation."""
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15.0)
     cursor = conn.cursor()
     cursor.execute(f"DELETE FROM live_flows WHERE id NOT IN (SELECT id FROM live_flows ORDER BY id DESC LIMIT {limit})")
     cursor.execute(f"DELETE FROM live_alerts WHERE id NOT IN (SELECT id FROM live_alerts ORDER BY id DESC LIMIT {limit})")

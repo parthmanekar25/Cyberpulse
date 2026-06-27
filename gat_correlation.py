@@ -87,7 +87,7 @@ class GATCorrelation:
 
     def build_graph_from_db(self):
         """Query recent database entries and construct adjacency matrix and node features."""
-        conn = sqlite3.connect(DB_PATH)
+        conn = sqlite3.connect(DB_PATH, timeout=15.0)
         cursor = conn.cursor()
         
         # Get flows from the last 2 minutes
@@ -173,7 +173,7 @@ class GATCorrelation:
         correlated_threats = {ips[i]: float(scores[i]) for i in range(len(ips))}
         
         # Write GAT correlation scores back to DB for the most recent flow records
-        conn = sqlite3.connect(DB_PATH)
+        conn = sqlite3.connect(DB_PATH, timeout=15.0)
         cursor = conn.cursor()
         for ip, score in correlated_threats.items():
             # Apply to both src and dst IP records

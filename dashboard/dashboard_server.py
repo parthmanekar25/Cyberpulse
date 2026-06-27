@@ -24,7 +24,7 @@ def get_data():
             "message": "Database not initialized yet. Please start threat_engine.py first."
         })
         
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15.0)
     cursor = conn.cursor()
     
     # 1. Fetch live metrics
